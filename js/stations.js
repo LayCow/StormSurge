@@ -83,6 +83,60 @@ const StationsModule = (() => {
   }
 
   /* ----------------------------------------------------------
+     Fetch 7-day forecast predictions
+     Returns [{t, v}] objects
+  ---------------------------------------------------------- */
+  async function fetchForecastPredictions(stationId) {
+    const now = new Date();
+    const begin = formatDate(now);
+    const end = formatDate(new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000));
+    const params = new URLSearchParams({
+      station:    stationId,
+      product:    'predictions',
+      interval:   'h',
+      datum:      CONFIG.coops.datum,
+      time_zone:  CONFIG.coops.timeZone,
+      units:      CONFIG.coops.units,
+      format:     CONFIG.coops.format,
+      begin_date: begin,
+      end_date:   end,
+    });
+    try {
+      const res = await fetch(`${CONFIG.coops.apiBase}?${params}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.predictions || []).map(d => ({ t: d.t, v: parseFloat(d.v) }));
+    } catch {
+      return [];
+    }
+  }
+
+  /* ----------------------------------------------------------
+     Fetch historical water level range for date interval
+     Returns [{t, v}] objects
+  ---------------------------------------------------------- */
+  async function fetchHistoricalRange(stationId, beginDate, endDate) {
+    const params = new URLSearchParams({
+      station:    stationId,
+      product:    'water_level',
+      datum:      CONFIG.coops.datum,
+      time_zone:  CONFIG.coops.timeZone,
+      units:      CONFIG.coops.units,
+      format:     CONFIG.coops.format,
+      begin_date: beginDate,
+      end_date:   endDate,
+    });
+    try {
+      const res = await fetch(`${CONFIG.coops.apiBase}?${params}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.data || []).map(d => ({ t: d.t, v: parseFloat(d.v) }));
+    } catch {
+      return [];
+    }
+  }
+
+  /* ----------------------------------------------------------
      Colour helper: water level → hex colour
   ---------------------------------------------------------- */
   function stationColor(wl) {
@@ -102,5 +156,6 @@ const StationsModule = (() => {
          + `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
   }
 
-  return { fetchStationList, fetchLatestWaterLevel, fetchTimeSeries, stationColor };
+  return { fetchStationList, fetchLatestWaterLevel, fetchTimeSeries,
+           fetchForecastPredictions, fetchHistoricalRange, stationColor };
 })();
