@@ -11,27 +11,9 @@ const ModesModule = (() => {
   /* ----------------------------------------------------------
      Shared helpers
   ---------------------------------------------------------- */
-  function formatDate(d) {
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())} `
-         + `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
-  }
-
-  function toInputDate(d) {
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-  }
-
   function fromInputDate(str) {
     /* "YYYY-MM-DD" → "YYYYMMDD 00:00" */
     return str.replace(/-/g, '') + ' 00:00';
-  }
-
-  function setStationColors(colorFn) {
-    _deps.stationMarkers.forEach(entry => {
-      const color = colorFn(entry);
-      entry.marker.setStyle({ fillColor: color });
-    });
   }
 
   function resetStationColors() {
@@ -99,18 +81,26 @@ const ModesModule = (() => {
   const realtimeMode = {
     async activate() {
       showDateBar(false);
-      /* WMS: remove STOFS, restore default NHC layers */
+      /* WMS: remove STOFS, restore NHC layers that are checked only */
       const { map, wmsLayers } = _deps;
       if (_stofsLayer && map.hasLayer(_stofsLayer)) map.removeLayer(_stofsLayer);
-      if (!map.hasLayer(wmsLayers.tcTrack))    map.addLayer(wmsLayers.tcTrack);
-      if (!map.hasLayer(wmsLayers.tcCone))     map.addLayer(wmsLayers.tcCone);
-      if (!map.hasLayer(wmsLayers.tcWarnings)) map.addLayer(wmsLayers.tcWarnings);
+      const checkboxIds = ['layer-tc-track', 'layer-tc-cone', 'layer-tc-warnings'];
+      checkboxIds.forEach(id => {
+        const cb = document.getElementById(id);
+        if (cb && cb.checked) {
+          const key = id === 'layer-tc-track'    ? 'tcTrack'
+                    : id === 'layer-tc-cone'     ? 'tcCone'
+                    : 'tcWarnings';
+          if (!map.hasLayer(wmsLayers[key])) map.addLayer(wmsLayers[key]);
+        }
+      });
 
       /* Re-fetch live water levels */
       resetStationColors();
       _deps.showLoading(true);
       const stations = [..._deps.stationMarkers.values()].map(e => e.stn);
       await _deps.updateStationLevels(stations);
+      if (_currentMode !== 'realtime') return;
       _deps.showLoading(false);
     },
     deactivate() {},
