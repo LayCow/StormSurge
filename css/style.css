@@ -26,6 +26,11 @@ html, body {
   overflow: hidden;
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+}
+
 /* ===========================
    Header
 =========================== */
@@ -159,9 +164,9 @@ html, body {
 =========================== */
 #app-body {
   display: flex;
-  position: fixed;
-  top: var(--header-h);
-  left: 0; right: 0; bottom: 0;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* ===========================
@@ -715,6 +720,66 @@ html, body {
 .leaflet-control-zoom a:hover {
   background: var(--accent-dim) !important;
   color: var(--accent) !important;
+}
+
+/* ===========================
+   Historical date bar
+=========================== */
+#date-bar {
+  position: relative;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+#date-bar.hidden {
+  display: none;
+}
+
+#date-bar label {
+  color: var(--text-muted);
+}
+
+#date-bar input[type="date"] {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+#date-bar button {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#date-bar button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#btn-date-load {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+#date-bar-error {
+  color: var(--danger, #f85149);
+  font-size: 11px;
+  margin-left: 4px;
 }
 
 /* ===========================

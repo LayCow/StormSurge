@@ -60,6 +60,17 @@
   </div>
 </header>
 
+<!-- Historical date bar (shown only in Historical mode) -->
+<div id="date-bar" class="hidden">
+  <label for="date-start">From</label>
+  <input type="date" id="date-start" />
+  <label for="date-end">To</label>
+  <input type="date" id="date-end" />
+  <button id="btn-last-hurricane">Last Hurricane Season</button>
+  <button id="btn-date-load">Load</button>
+  <span id="date-bar-error"></span>
+</div>
+
 <!-- Main layout -->
 <div id="app-body">
 
@@ -252,6 +263,7 @@
 
 <script src="js/config.js"></script>
 <script src="js/stations.js"></script>
+<script src="js/modes.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
