@@ -7,6 +7,7 @@ const ModesModule = (() => {
   let _deps = null;
   let _currentMode = 'realtime';
   let _stofsLayer = null;
+  let _activationSeq = 0;
 
   /* ----------------------------------------------------------
      Shared helpers
@@ -80,6 +81,7 @@ const ModesModule = (() => {
   ---------------------------------------------------------- */
   const realtimeMode = {
     async activate() {
+      const mySeq = ++_activationSeq;
       showDateBar(false);
       /* WMS: remove STOFS, restore NHC layers that are checked only */
       const { map, wmsLayers } = _deps;
@@ -100,7 +102,7 @@ const ModesModule = (() => {
       _deps.showLoading(true);
       const stations = [..._deps.stationMarkers.values()].map(e => e.stn);
       await _deps.updateStationLevels(stations);
-      if (_currentMode !== 'realtime') return;
+      if (_activationSeq !== mySeq) return;
       _deps.showLoading(false);
     },
     deactivate() {},
@@ -111,7 +113,7 @@ const ModesModule = (() => {
   ---------------------------------------------------------- */
   const forecastMode = {
     async activate() {
-      const modeAtStart = _currentMode;
+      const mySeq = ++_activationSeq;
       showDateBar(false);
       const { map, wmsLayers } = _deps;
 
@@ -122,10 +124,17 @@ const ModesModule = (() => {
         catch { _deps.setStatus('stofs', 'STOFS: unavailable'); }
       }
 
-      /* Keep NHC layers on */
-      if (!map.hasLayer(wmsLayers.tcTrack))    map.addLayer(wmsLayers.tcTrack);
-      if (!map.hasLayer(wmsLayers.tcCone))     map.addLayer(wmsLayers.tcCone);
-      if (!map.hasLayer(wmsLayers.tcWarnings)) map.addLayer(wmsLayers.tcWarnings);
+      /* Keep NHC layers on — respect checkbox state */
+      const checkboxIds = ['layer-tc-track', 'layer-tc-cone', 'layer-tc-warnings'];
+      checkboxIds.forEach(id => {
+        const cb = document.getElementById(id);
+        if (cb && cb.checked) {
+          const key = id === 'layer-tc-track'    ? 'tcTrack'
+                    : id === 'layer-tc-cone'     ? 'tcCone'
+                    : 'tcWarnings';
+          if (!map.hasLayer(wmsLayers[key])) map.addLayer(wmsLayers[key]);
+        }
+      });
 
       /* Colour stations by first predicted value */
       resetStationColors();
@@ -133,10 +142,10 @@ const ModesModule = (() => {
       const BATCH = 20;
       const entries = [..._deps.stationMarkers.entries()];
       for (let i = 0; i < entries.length; i += BATCH) {
-        if (_currentMode !== modeAtStart) break;
+        if (_activationSeq !== mySeq) break;
         await Promise.all(entries.slice(i, i + BATCH).map(async ([id, entry]) => {
           const preds = await StationsModule.fetchForecastPredictions(id);
-          if (_currentMode !== modeAtStart) return;
+          if (_activationSeq !== mySeq) return;
           const v = preds.length ? preds[0].v : null;
           entry.marker.setStyle({ fillColor: StationsModule.stationColor(v) });
         }));
@@ -154,7 +163,7 @@ const ModesModule = (() => {
   ---------------------------------------------------------- */
   const historicalMode = {
     async activate() {
-      const modeAtStart = _currentMode;
+      const mySeq = ++_activationSeq;
       showDateBar(true);
       const { map, wmsLayers } = _deps;
 
@@ -171,10 +180,10 @@ const ModesModule = (() => {
       const BATCH = 20;
       const entries = [..._deps.stationMarkers.entries()];
       for (let i = 0; i < entries.length; i += BATCH) {
-        if (_currentMode !== modeAtStart) break;
+        if (_activationSeq !== mySeq) break;
         await Promise.all(entries.slice(i, i + BATCH).map(async ([id, entry]) => {
           const obs = await StationsModule.fetchHistoricalRange(id, range.begin, range.end);
-          if (_currentMode !== modeAtStart) return;
+          if (_activationSeq !== mySeq) return;
           const vals = obs.map(d => d.v).filter(v => !isNaN(v));
           const maxVal = vals.length ? Math.max(...vals) : null;
           entry.wl = maxVal;

@@ -482,11 +482,13 @@
   -------------------------------------------------------- */
   function setupAutoRefresh() {
     setInterval(async () => {
+      if (ModesModule.currentMode !== 'realtime') return;
       const entries = [...stationMarkers.values()].map(e => e.stn);
       if (entries.length) await updateStationLevels(entries);
     }, CONFIG.refresh.stations);
 
     setInterval(() => {
+      if (ModesModule.currentMode !== 'realtime') return;
       Object.values(wmsLayers).forEach(l => {
         if (map.hasLayer(l)) { map.removeLayer(l); map.addLayer(l); }
       });
