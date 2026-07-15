@@ -1,0 +1,119 @@
+/* ============================================================
+   config.js — all external data endpoints and app settings
+   ============================================================ */
+
+const CONFIG = {
+
+  /* --- Map defaults --- */
+  map: {
+    center: [29.5, -85],      // Atlantic/Gulf
+    zoom: 5,
+    minZoom: 3,
+    maxZoom: 18,
+  },
+
+  /* --- OpenStreetMap basemap --- */
+  basemap: {
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+    subdomains: ['a', 'b', 'c'],
+  },
+
+  /* --- NOAA nowCOAST WMS (tropical cyclone + STOFS layers) ---
+       GetCapabilities: https://nowcoast.noaa.gov/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities
+  --- */
+  nowcoast: {
+    url: 'https://nowcoast.noaa.gov/geoserver/ows',
+    params: {
+      service:     'WMS',
+      version:     '1.1.1',
+      request:     'GetMap',
+      styles:      '',
+      format:      'image/png',
+      transparent: true,
+      srs:         'EPSG:3857',
+    },
+    layers: {
+      tcTrack:    'tropical_cyclones:tropical_cyclone_track_forecast',
+      tcCone:     'tropical_cyclones:tropical_cyclone_cone_of_uncertainty_forecast',
+      tcWind:     'tropical_cyclones:tropical_cyclone_current_wind_extent',
+      tcWarnings: 'tropical_cyclones:tropical_cyclone_watches_warnings',
+      radar:      'weather_radar:base_reflectivity_mosaic',
+    },
+  },
+
+  /* --- NOAA CO-OPS public API ---
+       Docs: https://api.tidesandcurrents.noaa.gov/api/prod/
+  --- */
+  coops: {
+    apiBase:    'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter',
+    mdApiBase:  'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi',
+    datum:      'MLLW',
+    timeZone:   'GMT',
+    units:      'metric',
+    format:     'json',
+    /* fetch 24h window */
+    windowHours: 24,
+  },
+
+  /* --- NOAA nowCOAST WMS for STOFS max water surface ---
+       Layer: stofs_max_water_level or equivalent; we use a known
+       public nowCOAST layer for operational storm surge.
+  --- */
+  stofs: {
+    /* STOFS-2D-Global maximum coastal water level via nowCOAST WMS */
+    wmsUrl: 'https://nowcoast.noaa.gov/geoserver/ows',
+    layer:  'surge_inundation:max_coastal_water_level',  // shown if available
+    /* Fallback: NCEI THREDDS for STOFS max elev (OGC WMS) */
+    nceiWms:  'https://opendap.co-ops.nos.noaa.gov/thredds/wms/STOFS-2D-Global',
+  },
+
+  /* --- NHC Active storms (GIS KML/GeoJSON) --- */
+  nhc: {
+    /* Public GeoJSON proxied via NOAA nowCOAST; use WMS TC layers above.
+       For active storm list we parse the NHC RSS: */
+    rssAtl: 'https://www.nhc.noaa.gov/index-at.xml',
+    /* Active storm KML (publicly accessible) */
+    kmlActive: 'https://www.nhc.noaa.gov/gis/kml/nhc_active.kml',
+  },
+
+  /* --- Surge color scale (matches CERA legend) ---
+       Values in metres above MLLW
+  --- */
+  surgeColorScale: [
+    { value: 0.0,  color: '#313695' },
+    { value: 0.3,  color: '#4575b4' },
+    { value: 0.6,  color: '#74add1' },
+    { value: 1.0,  color: '#abd9e9' },
+    { value: 1.5,  color: '#e0f3f8' },
+    { value: 2.0,  color: '#fee090' },
+    { value: 2.5,  color: '#fdae61' },
+    { value: 3.0,  color: '#f46d43' },
+    { value: 4.0,  color: '#d73027' },
+    { value: 5.0,  color: '#a50026' },
+  ],
+
+  /* --- Station dot colours by water level (m above MLLW) --- */
+  stationColors: [
+    { threshold: 0.5,  color: '#00e676' },  // normal
+    { threshold: 1.0,  color: '#ffeb3b' },  // elevated
+    { threshold: 2.0,  color: '#ff9800' },  // high
+    { threshold: Infinity, color: '#f44336' },  // very high
+  ],
+  stationColorNoData: '#9e9e9e',
+
+  /* --- Refresh intervals (ms) --- */
+  refresh: {
+    stations: 6 * 60 * 1000,   // 6 min (CO-OPS publishes 6-min data)
+    wms:      30 * 60 * 1000,  // 30 min
+  },
+
+  /* --- Regions for the jump buttons --- */
+  regions: [
+    { label: 'ATL/GULF', bbox: [-100, 15, -60, 47], title: 'Atlantic + Gulf of Mexico' },
+    { label: 'CARIB',    bbox: [-90, 10, -58, 26],  title: 'Caribbean' },
+    { label: 'GULF',     bbox: [-98, 24, -80, 32],  title: 'Gulf Coast' },
+    { label: 'SE US',    bbox: [-82, 24, -65, 37],  title: 'Southeast US' },
+  ],
+};

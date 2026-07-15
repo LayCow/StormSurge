@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storm Surge Guidance</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Leaflet.markercluster -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <!-- Chart.js for time-series -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- Top header -->
+<header id="app-header">
+  <div id="header-left">
+    <div id="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" stroke="#4fc3f7" stroke-width="2"/>
+        <path d="M14 4 Q20 10 14 14 Q8 18 14 24" stroke="#4fc3f7" stroke-width="1.5" fill="none"/>
+        <path d="M4 14 Q10 8 14 14 Q18 20 24 14" stroke="#81d4fa" stroke-width="1.5" fill="none"/>
+      </svg>
+      <span id="app-title">Storm Surge Guidance</span>
+    </div>
+    <span id="app-subtitle">Storm Surge · Wind · Wave · Flood</span>
+  </div>
+
+  <div id="header-center">
+    <div id="mode-tabs">
+      <button class="mode-tab active" data-mode="realtime">Real-Time</button>
+      <button class="mode-tab" data-mode="forecast">Forecast</button>
+      <button class="mode-tab" data-mode="historical">Historical</button>
+    </div>
+    <div id="storm-selector">
+      <span id="active-storm-label">No Active Storms</span>
+    </div>
+  </div>
+
+  <div id="header-right">
+    <button class="icon-btn" id="btn-refresh" title="Refresh data">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-layers" title="Toggle layers panel">
+      <svg viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.28L12 16z"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-info" title="About">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    </button>
+    <div id="last-updated"></div>
+  </div>
+</header>
+
+<!-- Main layout -->
+<div id="app-body">
+
+  <!-- Left sidebar: layers + legend -->
+  <aside id="sidebar-left" class="sidebar open">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Data Layers</div>
+
+      <div class="layer-group">
+        <div class="layer-group-title">Storm Surge</div>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-stofs-surge" checked />
+          <span class="toggle-track"></span>
+          <span class="layer-name">STOFS Max Water Level</span>
+          <span class="layer-source">NOAA</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-stations" checked />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Water Level Stations</span>
+          <span class="layer-source">CO-OPS</span>
+        </label>
+      </div>
+
+      <div class="layer-group">
+        <div class="layer-group-title">Tropical Cyclones</div>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-tc-track" checked />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Track Forecast</span>
+          <span class="layer-source">NHC</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-tc-cone" checked />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Cone of Uncertainty</span>
+          <span class="layer-source">NHC</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-tc-wind" />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Wind Extent</span>
+          <span class="layer-source">NHC</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-tc-warnings" checked />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Watches &amp; Warnings</span>
+          <span class="layer-source">NHC</span>
+        </label>
+      </div>
+
+      <div class="layer-group">
+        <div class="layer-group-title">Weather</div>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-radar" />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Radar Reflectivity</span>
+          <span class="layer-source">NOAA</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="sidebar-section" id="legend-section">
+      <div class="sidebar-title">Legend</div>
+      <div id="surge-legend">
+        <div class="legend-title">Max Water Level (m above MLLW)</div>
+        <div class="legend-gradient">
+          <div class="legend-bar" id="surge-gradient-bar"></div>
+          <div class="legend-labels">
+            <span>0</span><span>0.5</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5+</span>
+          </div>
+        </div>
+      </div>
+      <div id="station-legend" class="legend-symbols">
+        <div class="legend-title">Station Water Level</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#00e676"></span> Normal (&lt;0.5m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#ffeb3b"></span> Elevated (0.5–1m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#ff9800"></span> High (1–2m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#f44336"></span> Very High (&gt;2m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#9e9e9e"></span> No data</div>
+      </div>
+    </div>
+
+    <!-- Data attribution -->
+    <div class="sidebar-section sidebar-attribution">
+      <div class="sidebar-title">Data Sources</div>
+      <ul>
+        <li><a href="https://nomads.ncep.noaa.gov/" target="_blank">NOAA STOFS (NOMADS)</a></li>
+        <li><a href="https://tidesandcurrents.noaa.gov/" target="_blank">NOAA CO-OPS</a></li>
+        <li><a href="https://www.nhc.noaa.gov/" target="_blank">NHC Storm Tracks</a></li>
+        <li><a href="https://nowcoast.noaa.gov/" target="_blank">NOAA nowCOAST WMS</a></li>
+        <li><a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Map container -->
+  <div id="map-container">
+    <div id="map"></div>
+
+    <!-- Map overlay: loading spinner -->
+    <div id="map-loading" class="hidden">
+      <div class="spinner"></div>
+      <span>Loading data…</span>
+    </div>
+
+    <!-- Map overlay: status bar -->
+    <div id="map-statusbar">
+      <span id="status-stations">Stations: loading…</span>
+      <span id="status-stofs">STOFS: loading…</span>
+      <span id="status-nhc">NHC: loading…</span>
+    </div>
+
+    <!-- Zoom controls are built-in to Leaflet, but we add a region jump -->
+    <div id="region-controls">
+      <button class="region-btn active" data-bbox="-100,15,-60,47" title="Atlantic + Gulf">ATL/GULF</button>
+      <button class="region-btn" data-bbox="-82,22,-64,33" title="Caribbean">CARIB</button>
+      <button class="region-btn" data-bbox="-98,25,-80,32" title="Gulf Coast">GULF</button>
+      <button class="region-btn" data-bbox="-82,24,-65,37" title="Southeast US">SE US</button>
+    </div>
+  </div>
+
+  <!-- Right panel: station time-series chart -->
+  <aside id="sidebar-right" class="sidebar closed">
+    <div id="station-panel">
+      <div id="station-panel-header">
+        <div>
+          <div id="station-panel-name">Select a station</div>
+          <div id="station-panel-id"></div>
+        </div>
+        <button id="btn-close-station">✕</button>
+      </div>
+      <div id="station-panel-meta">
+        <span id="station-panel-state"></span>
+        <span id="station-panel-datum">Datum: MLLW</span>
+      </div>
+      <div id="station-current-values">
+        <div class="current-value-card">
+          <div class="cv-label">Water Level</div>
+          <div class="cv-value" id="cv-wl">—</div>
+          <div class="cv-unit">meters</div>
+        </div>
+        <div class="current-value-card">
+          <div class="cv-label">Prediction</div>
+          <div class="cv-value" id="cv-pred">—</div>
+          <div class="cv-unit">meters</div>
+        </div>
+        <div class="current-value-card">
+          <div class="cv-label">Surge</div>
+          <div class="cv-value" id="cv-surge">—</div>
+          <div class="cv-unit">meters</div>
+        </div>
+      </div>
+      <div id="chart-container">
+        <canvas id="station-chart"></canvas>
+      </div>
+      <div id="station-panel-footer">
+        <a id="station-coops-link" href="#" target="_blank">View on CO-OPS ↗</a>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Info modal -->
+<div id="info-modal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="btn-modal-close">✕</button>
+    <h2>Storm Surge Guidance</h2>
+    <p>
+      This application provides real-time storm surge and coastal hazard
+      information for the U.S. Atlantic coast and Gulf of Mexico, using the
+      same publicly accessible data sources as NOAA/CERA.
+    </p>
+    <h3>Data Sources</h3>
+    <ul>
+      <li><strong>STOFS</strong> — NOAA Storm Tide Operational Forecast System. Maximum water level forecasts updated 4×/day via NOAA NOMADS/nowCOAST WMS.</li>
+      <li><strong>CO-OPS</strong> — NOAA Center for Operational Oceanographic Products and Services. Observed water levels at 301+ US stations via public API.</li>
+      <li><strong>NHC</strong> — National Hurricane Center track forecasts, cone of uncertainty, watches/warnings via NOAA nowCOAST WMS.</li>
+      <li><strong>Radar</strong> — CONUS composite base reflectivity via nowCOAST WMS.</li>
+    </ul>
+    <h3>Coverage</h3>
+    <p>Currently covers the U.S. Atlantic coast and Gulf of Mexico. Southeast Asia support coming soon.</p>
+    <p><em>Map tiles © OpenStreetMap contributors.</em></p>
+  </div>
+</div>
+<div id="modal-backdrop" class="hidden"></div>
+
+<script src="js/config.js"></script>
+<script src="js/stations.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
