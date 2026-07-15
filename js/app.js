@@ -401,6 +401,16 @@
     sidebar.classList.toggle('open');
   });
 
+  /* Data Sources accordion toggle */
+  document.getElementById('btn-attribution-toggle').addEventListener('click', () => {
+    const btn = document.getElementById('btn-attribution-toggle');
+    const list = document.getElementById('attribution-links');
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!expanded));
+    list.classList.toggle('attribution-collapsed', expanded);
+    list.classList.toggle('attribution-expanded', !expanded);
+  });
+
   /* Refresh button */
   document.getElementById('btn-refresh').addEventListener('click', () => {
     if (ModesModule.currentMode === 'realtime') {

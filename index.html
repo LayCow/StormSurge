@@ -158,8 +158,10 @@
 
     <!-- Data attribution -->
     <div class="sidebar-section sidebar-attribution">
-      <div class="sidebar-title">Data Sources</div>
-      <ul>
+      <div class="sidebar-title attribution-toggle" id="btn-attribution-toggle" role="button" aria-expanded="false">
+        Data Sources <span class="attribution-chevron">▸</span>
+      </div>
+      <ul id="attribution-links" class="attribution-collapsed">
         <li><a href="https://nomads.ncep.noaa.gov/" target="_blank">NOAA STOFS (NOMADS)</a></li>
         <li><a href="https://tidesandcurrents.noaa.gov/" target="_blank">NOAA CO-OPS</a></li>
         <li><a href="https://www.nhc.noaa.gov/" target="_blank">NHC Storm Tracks</a></li>

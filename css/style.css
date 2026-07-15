@@ -347,11 +347,47 @@ body.historical-mode #app-body {
   font-size: 11px;
 }
 
+.attribution-toggle {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.attribution-toggle:hover {
+  color: var(--accent);
+}
+
+.attribution-chevron {
+  font-size: 10px;
+  transition: transform 0.2s ease;
+}
+
+.attribution-toggle[aria-expanded="true"] .attribution-chevron {
+  transform: rotate(90deg);
+}
+
 .sidebar-attribution ul {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow: hidden;
+  transition: max-height 0.2s ease, opacity 0.2s ease;
+}
+
+.attribution-collapsed {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.attribution-expanded {
+  max-height: 200px;
+  opacity: 1;
+  pointer-events: auto;
+  margin-top: 6px;
 }
 
 .sidebar-attribution a {
