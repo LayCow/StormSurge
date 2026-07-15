@@ -16,6 +16,7 @@
   --warn:        #e3b341;
   --ok:          #3fb950;
   --header-h:    54px;
+  --date-bar-h:  34px;
 }
 
 html, body {
@@ -167,6 +168,11 @@ body {
   flex: 1;
   overflow: hidden;
   min-height: 0;
+  margin-top: var(--header-h);
+}
+
+body.historical-mode #app-body {
+  margin-top: calc(var(--header-h) + var(--date-bar-h));
 }
 
 /* ===========================
@@ -726,8 +732,11 @@ body {
    Historical date bar
 =========================== */
 #date-bar {
-  position: relative;
-  z-index: 900;
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  z-index: 999;
   display: flex;
   align-items: center;
   gap: 8px;
