@@ -153,8 +153,15 @@
 
     setStatus('stations', `${updated} stations`);
     /* Update timestamp */
+    /* Find most recent record timestamp across all stations */
+    let latestTime = null;
+    stationMarkers.forEach(entry => {
+      if (entry.wlTime && (!latestTime || entry.wlTime > latestTime)) {
+        latestTime = entry.wlTime;
+      }
+    });
     document.getElementById('last-updated').textContent =
-      'Updated ' + new Date().toUTCString().slice(17, 25) + ' UTC';
+      latestTime ? `Data: ${latestTime} UTC` : '';
   }
 
   /* --------------------------------------------------------
@@ -205,7 +212,29 @@
     /* Fetch time series */
     let series;
     try {
-      series = await StationsModule.fetchTimeSeries(stn.id);
+      const mode = (typeof ModesModule !== 'undefined') ? ModesModule.currentMode : 'realtime';
+      if (mode === 'forecast') {
+        const preds = await StationsModule.fetchForecastPredictions(stn.id);
+        series = { observed: [], predictions: preds };
+      } else if (mode === 'historical') {
+        const range = (() => {
+          const s = document.getElementById('date-start')?.value;
+          const e = document.getElementById('date-end')?.value;
+          if (!s || !e) return null;
+          return {
+            begin: s.replace(/-/g, '') + ' 00:00',
+            end:   e.replace(/-/g, '') + ' 00:00',
+          };
+        })();
+        if (range) {
+          const obs = await StationsModule.fetchHistoricalRange(stn.id, range.begin, range.end);
+          series = { observed: obs, predictions: [] };
+        } else {
+          series = { observed: [], predictions: [] };
+        }
+      } else {
+        series = await StationsModule.fetchTimeSeries(stn.id);
+      }
     } catch {
       series = { observed: [], predictions: [] };
     }
@@ -374,23 +403,27 @@
 
   /* Refresh button */
   document.getElementById('btn-refresh').addEventListener('click', () => {
-    showLoading(true);
-    stationMarkers.forEach(({ marker }) => {
-      marker.setStyle({ fillColor: CONFIG.stationColorNoData });
-    });
-    const entries = [...stationMarkers.values()].map(e => e.stn);
-    updateStationLevels(entries).then(() => showLoading(false));
-    /* Refresh WMS layers */
-    Object.values(wmsLayers).forEach(l => {
-      if (map.hasLayer(l)) { map.removeLayer(l); map.addLayer(l); }
-    });
+    if (ModesModule.currentMode === 'realtime') {
+      showLoading(true);
+      stationMarkers.forEach(({ marker }) => {
+        marker.setStyle({ fillColor: CONFIG.stationColorNoData });
+      });
+      const entries = [...stationMarkers.values()].map(e => e.stn);
+      updateStationLevels(entries).then(() => showLoading(false));
+      Object.values(wmsLayers).forEach(l => {
+        if (map.hasLayer(l)) { map.removeLayer(l); map.addLayer(l); }
+      });
+    } else {
+      ModesModule.refresh();
+    }
   });
 
-  /* Mode tabs (UI only for now) */
+  /* Mode tabs */
   document.querySelectorAll('.mode-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
+      ModesModule.switch(tab.dataset.mode);
     });
   });
 
@@ -466,6 +499,7 @@
   setStatus('stofs', 'STOFS: via WMS');
   await checkActiveStorms();
   await loadStations();
+  ModesModule.init({ map, wmsLayers, stationMarkers, setStatus, showLoading, updateStationLevels, stationCluster });
   setupAutoRefresh();
 
 })();
