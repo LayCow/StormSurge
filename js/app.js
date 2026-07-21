@@ -199,6 +199,7 @@
     });
     document.getElementById('last-updated').textContent =
       latestTime ? `Data: ${latestTime} UTC` : '';
+    HeatmapModule.redraw();
   }
 
   /* --------------------------------------------------------
@@ -288,6 +289,11 @@
     if (series.predictions.length) {
       const lastPred = series.predictions[series.predictions.length - 1];
       document.getElementById('cv-pred').textContent = isNaN(lastPred.v) ? '—' : lastPred.v.toFixed(2);
+      /* Store latest prediction for surge heatmap */
+      const entryForPred = stationMarkers.get(stn.id);
+      if (entryForPred && !isNaN(lastPred.v)) {
+        entryForPred.predWl = lastPred.v;
+      }
 
       /* Surge = observed - predicted */
       const obsLast = series.observed.length
@@ -445,6 +451,48 @@
     if (wasOn) map.addLayer(surgeRiskLayer);
   });
 
+  /* Heatmap layer toggles (radio-swap behaviour) */
+  function updateHeatmapLegend(mode) {
+    const el = document.getElementById('heatmap-legend');
+    const bar = document.getElementById('heatmap-gradient-bar');
+    const title = document.getElementById('heatmap-legend-title');
+    const labels = document.getElementById('heatmap-legend-labels');
+    if (!el) return;
+    if (mode === null) {
+      el.classList.add('hidden');
+      return;
+    }
+    el.classList.remove('hidden');
+    const scale = mode === 'surge' ? CONFIG.surgeAnomalyScale : CONFIG.surgeColorScale;
+    const colors = scale.map(s => s.color).join(', ');
+    bar.style.background = `linear-gradient(to right, ${colors})`;
+    title.textContent = mode === 'surge' ? 'Surge Anomaly (m)' : 'WSE (m MLLW)';
+    const lo = scale[0].value, hi = scale[scale.length - 1].value;
+    labels.innerHTML = `<span>${lo >= 0 ? lo : lo.toFixed(1)}</span><span>${hi >= 0 ? hi : hi.toFixed(1)}+</span>`;
+  }
+
+  document.getElementById('layer-wse-heatmap')?.addEventListener('change', function () {
+    if (this.checked) {
+      document.getElementById('layer-surge-heatmap').checked = false;
+      HeatmapModule.setMode('wse');
+      updateHeatmapLegend('wse');
+    } else {
+      HeatmapModule.setMode(null);
+      updateHeatmapLegend(null);
+    }
+  });
+
+  document.getElementById('layer-surge-heatmap')?.addEventListener('change', function () {
+    if (this.checked) {
+      document.getElementById('layer-wse-heatmap').checked = false;
+      HeatmapModule.setMode('surge');
+      updateHeatmapLegend('surge');
+    } else {
+      HeatmapModule.setMode(null);
+      updateHeatmapLegend(null);
+    }
+  });
+
   /* --------------------------------------------------------
      9. Region jump buttons
   -------------------------------------------------------- */
@@ -586,6 +634,7 @@
   await checkActiveStorms();
   await loadStations();
   ModesModule.init({ map, wmsLayers, peakSurgeLayer, inundationLayer, stationMarkers, setStatus, showLoading, updateStationLevels, stationCluster });
+  HeatmapModule.init({ map, stationMarkers });
   setupAutoRefresh();
 
 })();
