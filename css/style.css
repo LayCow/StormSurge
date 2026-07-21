@@ -866,3 +866,16 @@ body.historical-mode #app-body {
    Utilities
 =========================== */
 .hidden { display: none !important; }
+
+/* ===========================
+   Heatmap legend
+=========================== */
+#heatmap-legend {
+  margin-top: 8px;
+}
+
+.heatmap-gradient-bar {
+  height: 14px;
+  border-radius: 3px;
+  margin-bottom: 3px;
+}
