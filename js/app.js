@@ -49,6 +49,43 @@
   wmsLayers.tcWarnings.addTo(map);
 
   /* --------------------------------------------------------
+     3b. Surge WMS layers
+  -------------------------------------------------------- */
+  const wmsOpts = { service: 'WMS', version: '1.1.1', request: 'GetMap',
+                    styles: '', format: 'image/png', transparent: true,
+                    srs: 'EPSG:3857' };
+
+  /* Real-time: NHC peak surge inundation (active storms only, Forecast mode) */
+  const peakSurgeLayer = L.tileLayer.wms(CONFIG.surgeWms.peakSurgeUrl, {
+    ...wmsOpts,
+    layers:  CONFIG.surgeWms.peakSurgeLayer,
+    opacity: 0.75,
+  });
+
+  /* NHC Potential Storm Surge Flooding Map — colour-filled area raster.
+     Active storms only; returns blank tiles when no advisory is current.
+     Colours: blue >1ft, yellow >3ft, orange >6ft, red >9ft above ground. */
+  const inundationLayer = L.tileLayer.wms(CONFIG.surgeWms.inundationUrl, {
+    service:     'WMS',
+    version:     '1.1.1',
+    request:     'GetMap',
+    styles:      '',
+    format:      'image/png',
+    transparent: true,
+    srs:         'EPSG:3857',
+    layers:      CONFIG.surgeWms.inundationLayer,
+    opacity:     0.75,
+  });
+
+  /* Static: surge risk raster — default Cat 3 */
+  let _surgeRiskCat = 'cat3';
+  const surgeRiskLayer = L.tileLayer.wms(CONFIG.surgeWms.surgeRiskUrl, {
+    ...wmsOpts,
+    layers:  CONFIG.surgeWms.surgeRiskLayers[_surgeRiskCat],
+    opacity: 0.55,
+  });
+
+  /* --------------------------------------------------------
      4. Station marker layer
   -------------------------------------------------------- */
   const stationCluster = L.markerClusterGroup({
@@ -379,6 +416,35 @@
     else map.removeLayer(stationCluster);
   });
 
+  /* Peak surge toggle — controls whether Forecast mode adds the layer */
+  document.getElementById('layer-peak-surge')?.addEventListener('change', function() {
+    if (ModesModule.currentMode === 'forecast') {
+      if (this.checked) map.addLayer(peakSurgeLayer);
+      else map.removeLayer(peakSurgeLayer);
+    }
+  });
+
+  /* NHC Potential Storm Surge Flooding (inundation colour map) toggle */
+  document.getElementById('layer-inundation')?.addEventListener('change', function() {
+    if (this.checked) map.addLayer(inundationLayer);
+    else map.removeLayer(inundationLayer);
+  });
+
+  /* Surge risk toggle */
+  document.getElementById('layer-surge-risk')?.addEventListener('change', function() {
+    if (this.checked) map.addLayer(surgeRiskLayer);
+    else map.removeLayer(surgeRiskLayer);
+  });
+
+  /* Surge risk category selector */
+  document.getElementById('surge-risk-cat')?.addEventListener('change', function() {
+    _surgeRiskCat = this.value;
+    const wasOn = map.hasLayer(surgeRiskLayer);
+    if (wasOn) map.removeLayer(surgeRiskLayer);
+    surgeRiskLayer.setParams({ layers: CONFIG.surgeWms.surgeRiskLayers[_surgeRiskCat] });
+    if (wasOn) map.addLayer(surgeRiskLayer);
+  });
+
   /* --------------------------------------------------------
      9. Region jump buttons
   -------------------------------------------------------- */
@@ -508,10 +574,18 @@
   /* --------------------------------------------------------
      14. Boot
   -------------------------------------------------------- */
-  setStatus('stofs', 'STOFS: via WMS');
+  /* Add layers whose checkboxes start checked */
+  if (document.getElementById('layer-inundation')?.checked) {
+    inundationLayer.addTo(map);
+  }
+  if (document.getElementById('layer-surge-risk')?.checked) {
+    surgeRiskLayer.addTo(map);
+  }
+
+  setStatus('stofs', 'Surge: ready');
   await checkActiveStorms();
   await loadStations();
-  ModesModule.init({ map, wmsLayers, stationMarkers, setStatus, showLoading, updateStationLevels, stationCluster });
+  ModesModule.init({ map, wmsLayers, peakSurgeLayer, inundationLayer, stationMarkers, setStatus, showLoading, updateStationLevels, stationCluster });
   setupAutoRefresh();
 
 })();

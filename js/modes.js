@@ -6,7 +6,6 @@ const ModesModule = (() => {
 
   let _deps = null;
   let _currentMode = 'realtime';
-  let _stofsLayer = null;
   let _activationSeq = 0;
 
   /* ----------------------------------------------------------
@@ -21,19 +20,6 @@ const ModesModule = (() => {
     _deps.stationMarkers.forEach(entry => {
       entry.marker.setStyle({ fillColor: CONFIG.stationColorNoData });
     });
-  }
-
-  /* ----------------------------------------------------------
-     STOFS WMS layer (Forecast only)
-  ---------------------------------------------------------- */
-  function getStofsLayer() {
-    if (!_stofsLayer) {
-      _stofsLayer = L.tileLayer.wms(CONFIG.nowcoast.url, {
-        ...CONFIG.nowcoast.params,
-        layers: CONFIG.stofs.layer,
-      });
-    }
-    return _stofsLayer;
   }
 
   /* ----------------------------------------------------------
@@ -83,9 +69,9 @@ const ModesModule = (() => {
     async activate() {
       const mySeq = ++_activationSeq;
       showDateBar(false);
-      /* WMS: remove STOFS, restore NHC layers that are checked only */
-      const { map, wmsLayers } = _deps;
-      if (_stofsLayer && map.hasLayer(_stofsLayer)) map.removeLayer(_stofsLayer);
+      /* WMS: remove peak surge, restore NHC layers that are checked only */
+      const { map, wmsLayers, peakSurgeLayer } = _deps;
+      if (peakSurgeLayer && map.hasLayer(peakSurgeLayer)) map.removeLayer(peakSurgeLayer);
       const checkboxIds = ['layer-tc-track', 'layer-tc-cone', 'layer-tc-warnings'];
       checkboxIds.forEach(id => {
         const cb = document.getElementById(id);
@@ -117,11 +103,12 @@ const ModesModule = (() => {
       showDateBar(false);
       const { map, wmsLayers } = _deps;
 
-      /* Add STOFS layer */
-      const stofs = getStofsLayer();
-      if (!map.hasLayer(stofs)) {
-        try { map.addLayer(stofs); _deps.setStatus('stofs', 'STOFS: via WMS'); }
-        catch { _deps.setStatus('stofs', 'STOFS: unavailable'); }
+      /* Add peak surge layer if checkbox is on */
+      const { peakSurgeLayer } = _deps;
+      const peakCb = document.getElementById('layer-peak-surge');
+      if (peakSurgeLayer && (!peakCb || peakCb.checked) && !map.hasLayer(peakSurgeLayer)) {
+        try { map.addLayer(peakSurgeLayer); _deps.setStatus('stofs', 'Surge: forecast active'); }
+        catch { _deps.setStatus('stofs', 'Surge: unavailable'); }
       }
 
       /* Keep NHC layers on — respect checkbox state */
@@ -153,8 +140,8 @@ const ModesModule = (() => {
       _deps.showLoading(false);
     },
     deactivate() {
-      const { map } = _deps;
-      if (_stofsLayer && map.hasLayer(_stofsLayer)) map.removeLayer(_stofsLayer);
+      const { map, peakSurgeLayer } = _deps;
+      if (peakSurgeLayer && map.hasLayer(peakSurgeLayer)) map.removeLayer(peakSurgeLayer);
     },
   };
 
@@ -168,8 +155,9 @@ const ModesModule = (() => {
       const { map, wmsLayers } = _deps;
 
       /* Remove all WMS layers */
+      const { peakSurgeLayer } = _deps;
       Object.values(wmsLayers).forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
-      if (_stofsLayer && map.hasLayer(_stofsLayer)) map.removeLayer(_stofsLayer);
+      if (peakSurgeLayer && map.hasLayer(peakSurgeLayer)) map.removeLayer(peakSurgeLayer);
 
       /* Get date range */
       const range = getDateBarRange();

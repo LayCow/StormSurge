@@ -82,11 +82,35 @@
       <div class="layer-group">
         <div class="layer-group-title">Storm Surge</div>
         <label class="layer-toggle">
-          <input type="checkbox" id="layer-stofs-surge" checked />
+          <input type="checkbox" id="layer-inundation" checked />
           <span class="toggle-track"></span>
-          <span class="layer-name">STOFS Max Water Level</span>
-          <span class="layer-source">NOAA</span>
+          <span class="layer-name">Surge Flooding Map</span>
+          <span class="layer-source">NHC</span>
         </label>
+        <div class="layer-sub-note">Colour-filled heights above ground · Active storms only</div>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-peak-surge" />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Peak Surge Polygons</span>
+          <span class="layer-source">NHC</span>
+        </label>
+        <div class="layer-sub-note">Active storms only · Forecast mode</div>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-surge-risk" checked />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Surge Risk</span>
+          <span class="layer-source">NWS</span>
+        </label>
+        <div class="layer-sub-control">
+          <label class="sub-label" for="surge-risk-cat">Category</label>
+          <select id="surge-risk-cat" class="sub-select">
+            <option value="cat1">Cat 1</option>
+            <option value="cat2">Cat 2</option>
+            <option value="cat3" selected>Cat 3</option>
+            <option value="cat4">Cat 4</option>
+            <option value="cat5">Cat 5</option>
+          </select>
+        </div>
         <label class="layer-toggle">
           <input type="checkbox" id="layer-stations" checked />
           <span class="toggle-track"></span>
@@ -137,17 +161,18 @@
     <!-- Legend -->
     <div class="sidebar-section" id="legend-section">
       <div class="sidebar-title">Legend</div>
-      <div id="surge-legend">
-        <div class="legend-title">Max Water Level (m above MLLW)</div>
-        <div class="legend-gradient">
-          <div class="legend-bar" id="surge-gradient-bar"></div>
-          <div class="legend-labels">
-            <span>0</span><span>0.5</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5+</span>
-          </div>
-        </div>
+
+      <div id="inundation-legend" class="legend-symbols">
+        <div class="legend-title">Surge Flooding — Height Above Ground</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#4169e1;width:14px;height:14px;border-radius:2px"></span> &gt;1 ft (0.3 m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#ffd700;width:14px;height:14px;border-radius:2px"></span> &gt;3 ft (0.9 m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#ff8c00;width:14px;height:14px;border-radius:2px"></span> &gt;6 ft (1.8 m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#dc143c;width:14px;height:14px;border-radius:2px"></span> &gt;9 ft (2.7 m)</div>
+        <div class="legend-sub-note">NHC · Active storms only</div>
       </div>
-      <div id="station-legend" class="legend-symbols">
-        <div class="legend-title">Station Water Level</div>
+
+      <div id="station-legend" class="legend-symbols" style="margin-top:8px">
+        <div class="legend-title">Station Water Level (m MLLW)</div>
         <div class="legend-item"><span class="stn-dot" style="background:#00e676"></span> Normal (&lt;0.5m)</div>
         <div class="legend-item"><span class="stn-dot" style="background:#ffeb3b"></span> Elevated (0.5–1m)</div>
         <div class="legend-item"><span class="stn-dot" style="background:#ff9800"></span> High (1–2m)</div>
@@ -162,7 +187,8 @@
         Data Sources <span class="attribution-chevron">▸</span>
       </div>
       <ul id="attribution-links" class="attribution-collapsed">
-        <li><a href="https://nomads.ncep.noaa.gov/" target="_blank">NOAA STOFS (NOMADS)</a></li>
+        <li><a href="https://www.nhc.noaa.gov/gis/" target="_blank">NHC Peak Surge Forecast (GIS)</a></li>
+        <li><a href="https://www.weather.gov/srh/stormsurge" target="_blank">NWS Storm Surge Risk Maps</a></li>
         <li><a href="https://tidesandcurrents.noaa.gov/" target="_blank">NOAA CO-OPS</a></li>
         <li><a href="https://www.nhc.noaa.gov/" target="_blank">NHC Storm Tracks</a></li>
         <li><a href="https://nowcoast.noaa.gov/" target="_blank">NOAA nowCOAST WMS</a></li>
@@ -184,7 +210,7 @@
     <!-- Map overlay: status bar -->
     <div id="map-statusbar">
       <span id="status-stations">Stations: loading…</span>
-      <span id="status-stofs">STOFS: loading…</span>
+      <span id="status-stofs">Surge: ready</span>
       <span id="status-nhc">NHC: loading…</span>
     </div>
 
@@ -251,7 +277,8 @@
     </p>
     <h3>Data Sources</h3>
     <ul>
-      <li><strong>STOFS</strong> — NOAA Storm Tide Operational Forecast System. Maximum water level forecasts updated 4×/day via NOAA NOMADS/nowCOAST WMS.</li>
+      <li><strong>Peak Surge Forecast</strong> — NHC real-time storm surge inundation polygons. Updated every 3–6 hours during active named storms. Shown in Forecast mode.</li>
+      <li><strong>Surge Risk Maps</strong> — NWS static storm surge vulnerability rasters for the US Gulf and Atlantic coasts, by hurricane category (Cat 1–5).</li>
       <li><strong>CO-OPS</strong> — NOAA Center for Operational Oceanographic Products and Services. Observed water levels at 301+ US stations via public API.</li>
       <li><strong>NHC</strong> — National Hurricane Center track forecasts, cone of uncertainty, watches/warnings via NOAA nowCOAST WMS.</li>
       <li><strong>Radar</strong> — CONUS composite base reflectivity via nowCOAST WMS.</li>

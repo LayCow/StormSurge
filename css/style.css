@@ -285,6 +285,34 @@ body.historical-mode #app-body {
   border: 1px solid var(--border);
 }
 
+.layer-sub-note {
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 0 0 6px 28px;
+}
+
+.layer-sub-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0 6px 28px;
+}
+
+.sub-label {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.sub-select {
+  font-size: 11px;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
 /* Legend */
 #surge-legend {
   margin-bottom: 12px;
@@ -341,6 +369,13 @@ body.historical-mode #app-body {
   border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
+}
+
+.legend-sub-note {
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 2px 0 0 21px;
+  opacity: 0.75;
 }
 
 .sidebar-attribution {

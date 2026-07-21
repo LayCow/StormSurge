@@ -57,16 +57,43 @@ const CONFIG = {
     windowHours: 24,
   },
 
-  /* --- NOAA nowCOAST WMS for STOFS max water surface ---
-       Layer: stofs_max_water_level or equivalent; we use a known
-       public nowCOAST layer for operational storm surge.
+  /* --- NHC / NWS Storm Surge WMS layers ---
+       Both endpoints confirmed via GetCapabilities; support EPSG:3857.
+       NHC_PeakStormSurge:          real-time polygons, updates every 3-6h during active storms.
+       StormSurgeRisk:              static vulnerability rasters (Cat 1-5), always available.
+       tropical_storm_surge:        NHC Potential Storm Surge Flooding Map — color-filled
+                                    inundation heights above ground, updated every 6h with
+                                    each NHC Forecast Advisory during active storms.
   --- */
-  stofs: {
-    /* STOFS-2D-Global maximum coastal water level via nowCOAST WMS */
-    wmsUrl: 'https://nowcoast.noaa.gov/geoserver/ows',
-    layer:  'surge_inundation:max_coastal_water_level',  // shown if available
-    /* Fallback: NCEI THREDDS for STOFS max elev (OGC WMS) */
-    nceiWms:  'https://opendap.co-ops.nos.noaa.gov/thredds/wms/STOFS-2D-Global',
+  surgeWms: {
+    /* Real-time peak surge inundation (active storms only) */
+    peakSurgeUrl:   'https://mapservices.weather.noaa.gov/tropical/services/tropical/NHC_PeakStormSurge/MapServer/WMSServer',
+    peakSurgeLayer: '0',  // Polygons — peak surge height coloured by depth
+
+    /* NHC Potential Storm Surge Flooding Map — colour-filled area raster
+       Layer naming per GetCapabilities on nowcoast.noaa.gov/geoserver:
+         tropical_storm_surge:inundation   — standard colour ramp
+         tropical_storm_surge:tidalmask    — same + intertidal zone (grey) + levee (black)
+       Colour key (height above ground):
+         blue   > 1 ft (0.3 m)
+         yellow > 3 ft (0.9 m)
+         orange > 6 ft (1.8 m)
+         red    > 9 ft (2.7 m)
+       Active storms only; blank tile when no storm advisory is current. */
+    inundationUrl:   'https://nowcoast.noaa.gov/geoserver/ows',
+    inundationLayer: 'tropical_storm_surge:inundation',
+
+    /* Static surge risk by hurricane category — US East + Gulf Coast
+       Layer IDs confirmed from StormSurgeRisk MapServer GetCapabilities:
+       US East and Gulf Coast group: Cat5=135, Cat4=139, Cat3=143, Cat2=147, Cat1=151 */
+    surgeRiskUrl:   'https://mapservices.weather.noaa.gov/tropical/services/tropical/StormSurgeRisk/MapServer/WMSServer',
+    surgeRiskLayers: {
+      cat1: '151',
+      cat2: '147',
+      cat3: '143',
+      cat4: '139',
+      cat5: '135',
+    },
   },
 
   /* --- NHC Active storms (GIS KML/GeoJSON) --- */
