@@ -63,6 +63,7 @@ const HeatmapModule = (() => {
 
   function resizeCanvas() {
     const size = _map.getSize();
+    if (_canvas.width === size.x && _canvas.height === size.y) return;
     _canvas.width  = size.x;
     _canvas.height = size.y;
   }
@@ -94,7 +95,9 @@ const HeatmapModule = (() => {
 
     if (stations.length < MIN_STATIONS) {
       _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
-      setHeatmapStatus('Insufficient station data');
+      setHeatmapStatus(_mode === 'surge'
+        ? 'Surge heatmap: open station panels to load predictions'
+        : 'Insufficient station data');
       return;
     }
     setHeatmapStatus('');
@@ -192,7 +195,7 @@ const HeatmapModule = (() => {
   }
 
   function redraw() {
-    if (_mode === null) return;
+    if (_mode === null || !_canvas) return;
     resizeCanvas();
     draw();
   }

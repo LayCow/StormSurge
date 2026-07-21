@@ -457,7 +457,7 @@
     const bar = document.getElementById('heatmap-gradient-bar');
     const title = document.getElementById('heatmap-legend-title');
     const labels = document.getElementById('heatmap-legend-labels');
-    if (!el) return;
+    if (!el || !bar || !title || !labels) return;
     if (mode === null) {
       el.classList.add('hidden');
       return;
