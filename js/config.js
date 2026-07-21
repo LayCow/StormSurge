@@ -121,6 +121,17 @@ const CONFIG = {
     { value: 5.0,  color: '#a50026' },
   ],
 
+  /* --- Surge anomaly colour scale (diverging, obs − pred)
+       Values in metres. Negative = below predicted tide.
+  --- */
+  surgeAnomalyScale: [
+    { value: -2.0, color: '#2166ac' },
+    { value: -0.5, color: '#92c5de' },
+    { value:  0.0, color: '#f7f7f7' },
+    { value:  0.5, color: '#f4a582' },
+    { value:  2.0, color: '#d6604d' },
+  ],
+
   /* --- Station dot colours by water level (m above MLLW) --- */
   stationColors: [
     { threshold: 0.5,  color: '#00e676' },  // normal
