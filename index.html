@@ -132,6 +132,17 @@
       </div>
 
       <div class="layer-group">
+        <div class="layer-group-title">Ocean Background</div>
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-gebco" />
+          <span class="toggle-track"></span>
+          <span class="layer-name">Bathymetry</span>
+          <span class="layer-source">GEBCO</span>
+        </label>
+        <div class="layer-sub-note">Ocean floor depth · Seabed 2030</div>
+      </div>
+
+      <div class="layer-group">
         <div class="layer-group-title">Tropical Cyclones</div>
         <label class="layer-toggle">
           <input type="checkbox" id="layer-tc-track" checked />
@@ -183,6 +194,16 @@
         <div class="legend-sub-note">NHC · Active storms only</div>
       </div>
 
+      <div id="surge-risk-legend" class="legend-symbols" style="margin-top:8px">
+        <div class="legend-title">Surge Risk — Height Above Ground</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#4375b5;width:14px;height:14px;border-radius:2px"></span> &lt;3 ft (0.9 m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#f5f58f;width:14px;height:14px;border-radius:2px;border:1px solid #aaa"></span> &gt;3 ft (0.9 m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#f5a623;width:14px;height:14px;border-radius:2px"></span> &gt;6 ft (1.8 m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#c0392b;width:14px;height:14px;border-radius:2px"></span> &gt;9 ft (2.7 m)</div>
+        <div class="legend-item"><span class="stn-dot" style="background:#8e8e8e;width:14px;height:14px;border-radius:2px"></span> Leveed Area</div>
+        <div class="legend-sub-note">NWS · Static vulnerability by hurricane cat.</div>
+      </div>
+
       <div id="station-legend" class="legend-symbols" style="margin-top:8px">
         <div class="legend-title">Station Water Level (m MLLW)</div>
         <div class="legend-item"><span class="stn-dot" style="background:#00e676"></span> Normal (&lt;0.5m)</div>
@@ -230,6 +251,7 @@
       <span id="status-stofs">Surge: ready</span>
       <span id="status-nhc">NHC: loading…</span>
       <span id="status-heatmap"></span>
+      <span id="status-zoom">Z5</span>
     </div>
 
     <!-- Zoom controls are built-in to Leaflet, but we add a region jump -->

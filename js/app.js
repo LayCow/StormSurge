@@ -22,6 +22,15 @@
     subdomains:  CONFIG.basemap.subdomains,
   }).addTo(map);
 
+  /* Bathymetry layer (GEBCO 2022 data via Esri Ocean Base XYZ tiles).
+     Sits above OSM basemap, below all WMS overlays and station markers.
+     Not added to map by default; toggled via sidebar checkbox. */
+  const gebcoLayer = L.tileLayer(CONFIG.gebco.url, {
+    attribution: CONFIG.gebco.attribution,
+    maxZoom:     CONFIG.gebco.maxZoom,
+    opacity:     CONFIG.gebco.opacity,
+  });
+
   /* --------------------------------------------------------
      2. nowCOAST WMS layer factory
   -------------------------------------------------------- */
@@ -400,6 +409,7 @@
      8. Layer toggle checkboxes
   -------------------------------------------------------- */
   const layerMap = {
+    'layer-gebco':        { layer: gebcoLayer },
     'layer-tc-track':    { layer: wmsLayers.tcTrack },
     'layer-tc-cone':     { layer: wmsLayers.tcCone },
     'layer-tc-wind':     { layer: wmsLayers.tcWind },
@@ -437,10 +447,12 @@
   });
 
   /* Surge risk toggle */
+  const surgeRiskLegend = document.getElementById('surge-risk-legend');
   document.getElementById('layer-surge-risk')?.addEventListener('change', function() {
-    if (this.checked) map.addLayer(surgeRiskLayer);
-    else map.removeLayer(surgeRiskLayer);
+    if (this.checked) { map.addLayer(surgeRiskLayer); surgeRiskLegend.style.display = ''; }
+    else              { map.removeLayer(surgeRiskLayer); surgeRiskLegend.style.display = 'none'; }
   });
+  surgeRiskLegend.style.display = document.getElementById('layer-surge-risk')?.checked ? '' : 'none';
 
   /* Surge risk category selector */
   document.getElementById('surge-risk-cat')?.addEventListener('change', function() {
@@ -504,6 +516,14 @@
       map.fitBounds([[s, w], [n, e]], { animate: true, duration: 0.5 });
     });
   });
+
+  /* --------------------------------------------------------
+     9b. Zoom level indicator
+  -------------------------------------------------------- */
+  const zoomEl = document.getElementById('status-zoom');
+  const updateZoom = () => { zoomEl.textContent = `Z${map.getZoom()}`; };
+  map.on('zoomend', updateZoom);
+  updateZoom();
 
   /* --------------------------------------------------------
      10. Header controls

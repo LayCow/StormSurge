@@ -20,6 +20,17 @@ const CONFIG = {
     subdomains: ['a', 'b', 'c'],
   },
 
+  /* --- Ocean bathymetry tiles (GEBCO 2022 data via Esri World Ocean Base) ---
+       XYZ raster tiles; no CORS restrictions, freely available.
+       Data source: GEBCO 2022 grid; rendered and hosted by Esri.
+  --- */
+  gebco: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri &mdash; Sources: GEBCO, NOAA, National Geographic',
+    maxZoom: 13,
+    opacity: 0.65,
+  },
+
   /* --- NOAA nowCOAST WMS (tropical cyclone + STOFS layers) ---
        GetCapabilities: https://nowcoast.noaa.gov/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities
   --- */
